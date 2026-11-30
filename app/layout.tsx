@@ -43,7 +43,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
-      <body className="antialiased">
+      {/* Yahan suppressHydrationWarning add kiya gaya hai extension errors rokne ke liye */}
+      <body className="antialiased" suppressHydrationWarning>
         {/* Film-grain overlay — subtle premium texture across the whole site */}
         <div className="grain-overlay" aria-hidden="true" />
 
@@ -64,6 +65,7 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
+
             gtag('config', 'G-3BE6XFB1WC');
           `}
         </Script>
