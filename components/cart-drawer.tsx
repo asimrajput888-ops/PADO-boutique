@@ -3,8 +3,6 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-// Agar tumhara apna Cart Context hai, toh usko yahan import karo:
-// import { useCart } from "@/context/CartContext";
 
 export default function CartDrawer({
   isOpen,
@@ -16,7 +14,7 @@ export default function CartDrawer({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Yahan form ki state hai
+  // Form State
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -25,7 +23,8 @@ export default function CartDrawer({
     notes: "",
   });
 
-  // MOCK DATA: Ise apne actual Cart Context se replace karna (jaise: const { cartItems, total } = useCart();)
+  // ⚠️ IMPORTANT: Yahan apne Cart Context ka data use karo. 
+  // Abhi ke liye maine ek dummy item dala hai testing ke liye.
   const cartItems = [
     {
       id: 1,
@@ -33,12 +32,11 @@ export default function CartDrawer({
       size: "46R/38",
       qty: 2,
       price: 299.0,
-      image: "/placeholder-suit.jpg", 
     },
   ];
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const tax = subtotal * 0.13; // 13% HST
+  const tax = subtotal * 0.13;
   const total = subtotal + tax;
 
   const handleInputChange = (
@@ -53,7 +51,6 @@ export default function CartDrawer({
     setIsSubmitting(true);
 
     try {
-      // API route ko call kar rahe hain (jo humne pichle step mein banaya tha)
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -68,7 +65,7 @@ export default function CartDrawer({
 
       if (response.ok) {
         setIsSuccess(true);
-        // Yahan tumhara cart clear karne ka function call karna (e.g., clearCart())
+        // Yahan aap apna cart clear karne ka function call kar sakte hain
       } else {
         alert("Something went wrong. Please try again.");
       }
@@ -84,13 +81,13 @@ export default function CartDrawer({
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-end">
-      {/* Background Overlay */}
+      {/* Overlay */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Drawer Panel */}
+      {/* Drawer */}
       <div className="relative w-full max-w-md bg-[#fcfcfc] h-full shadow-2xl flex flex-col overflow-y-auto">
         
         {/* Header */}
@@ -105,7 +102,7 @@ export default function CartDrawer({
         </div>
 
         {isSuccess ? (
-          /* SUCCESS STATE */
+          /* SUCCESS SCREEN */
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-white m-4 rounded-lg shadow-sm border border-gray-100">
             <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -130,16 +127,14 @@ export default function CartDrawer({
             </button>
           </div>
         ) : (
-          /* FORM STATE */
+          /* CART & FORM SCREEN */
           <div className="p-6 flex-1 flex flex-col">
             
             {/* Cart Items */}
             <div className="space-y-5 mb-8">
               {cartItems.map((item, index) => (
                 <div key={index} className="flex gap-4 border-b border-gray-200 pb-5">
-                  <div className="w-20 h-24 bg-gray-200 rounded-md flex-shrink-0 overflow-hidden">
-                    {/* <img src={item.image} alt={item.title} className="w-full h-full object-cover" /> */}
-                  </div>
+                  <div className="w-20 h-24 bg-gray-200 rounded-md flex-shrink-0 overflow-hidden"></div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-sm text-gray-900">{item.title}</h3>
                     <p className="text-gray-500 text-sm mt-1">Black · {item.size} · Qty {item.qty}</p>
@@ -170,7 +165,7 @@ export default function CartDrawer({
               </div>
             </div>
 
-            {/* Customer Details Form */}
+            {/* CUSTOMER FORM */}
             <form onSubmit={handleSubmit} className="space-y-4 mt-auto">
               <input
                 type="text" name="fullName" placeholder="Full name" required
